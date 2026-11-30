@@ -374,3 +374,22 @@ details.shop-store{overflow:visible!important}   /* 原本的 overflow:hidden �
 .spot-donebar{display:inline-block;margin:6px 0 8px;padding:6px 12px;background:#EEF6EF;border:1.5px dashed #9CC9A5;border-radius:14px;color:#5C9A5B;font-weight:700;font-size:.85rem;cursor:pointer}
 .spot-add{margin-top:6px;justify-content:center;padding:8px;border:1.5px dashed #d8cfc4;border-radius:12px;color:#8C7B70;cursor:pointer;font-size:.9rem}
 .ev-done .stroll{display:none!important}
+
+/* ---- 營業時間／更多資訊／複製／反查 ---- */
+.evt-hours{margin-top:6px;font-size:.85rem;color:#8C7B70}
+.evt-detail{margin-top:10px;padding-top:8px;border-top:1px dashed #e3dbd2}
+.evt-detail>summary{cursor:pointer;color:#8C6A5A;font-size:.85rem;font-weight:700;list-style:none}
+.evt-detail>summary::-webkit-details-marker{display:none}
+.evt-detail>summary::before{content:'▸ '}
+.evt-detail[open]>summary::before{content:'▾ '}
+.evt-detail-body{margin-top:6px;font-size:.9rem;line-height:1.6;white-space:pre-wrap;color:#555}
+.ev-done .evt-hours,.ev-done .evt-detail{display:none!important}
+.stroll-hd{cursor:pointer}
+.copy-day{display:flex!important;align-items:center;gap:8px;font-weight:400!important;margin:6px 0!important}
+.copy-day input{width:auto!important;margin:0!important}
+.copy-days{max-height:35vh;overflow-y:auto;margin-bottom:10px}
+.shop-where{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:#EEF3FA;border:1.5px solid #B7C8E2;color:#4A6A9A;font-weight:700;font-size:.82rem;cursor:pointer}
+.where-row{padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:8px;cursor:pointer;line-height:1.5;font-size:.92rem}
+.where-row small{display:block;color:#C2693F}
+@keyframes evflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px #F0A07C}}
+.ev-flash .card{animation:evflash 1.6s}
