@@ -353,3 +353,24 @@ details.shop-store{overflow:visible!important}   /* 原本的 overflow:hidden �
 .shop-cats{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--sf) + var(--ss));z-index:10;background:#fff;margin:0 -12px 6px;padding:6px 12px 0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:1px dashed var(--line)}
 .shop-cats::-webkit-scrollbar{display:none}
 .shop-cats .shop-chip{flex:none;white-space:nowrap}
+
+/* ---- 逛街區塊（時間軸上的一格，裡面是不排時間的小景點）---- */
+.stroll{margin-top:14px;padding-top:12px;border-top:1px dashed #d3c9be}
+.stroll-hd{font-weight:700;font-size:.95rem;color:#8C6A5A;margin-bottom:6px}
+.stroll-hd small{font-weight:400;color:#aaa;font-size:.72rem;margin-left:6px}
+.stroll-sub{font-size:.8rem;color:#999;margin:10px 0 6px}
+.spot{background:#FBF8F5;border:1px solid #efe7de;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.spot.want{background:#FFF4F0;border-color:#F0B9A0}
+.spot-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.spot-nm{font-weight:700;font-size:1rem}
+.spot-n{font-size:.72rem;color:#C2693F}
+.spot-intro{margin-top:6px;font-size:.88rem;line-height:1.55;white-space:pre-wrap;color:#555}
+.spot-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.spot-act .action-link{white-space:nowrap}
+.spot-btn{padding:4px 12px;border:1.5px solid #d8cfc4;border-radius:999px;font-size:.82rem;cursor:pointer;background:#fff;color:#777;-webkit-user-select:none;user-select:none}
+.spot-btn.on{background:#FDE4D8;border-color:#F0A07C;color:#B5532D;font-weight:700}
+.spot.done{opacity:.65}
+.spot.done .spot-intro{display:none}
+.spot-donebar{display:inline-block;margin:6px 0 8px;padding:6px 12px;background:#EEF6EF;border:1.5px dashed #9CC9A5;border-radius:14px;color:#5C9A5B;font-weight:700;font-size:.85rem;cursor:pointer}
+.spot-add{margin-top:6px;justify-content:center;padding:8px;border:1.5px dashed #d8cfc4;border-radius:12px;color:#8C7B70;cursor:pointer;font-size:.9rem}
+.ev-done .stroll{display:none!important}
