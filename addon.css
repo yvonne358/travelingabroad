@@ -356,27 +356,32 @@ details.shop-store{overflow:visible!important}   /* 原本的 overflow:hidden �
 
 /* ---- 逛街區塊（時間軸上的一格，裡面是不排時間的小景點）---- */
 .stroll{margin-top:14px;padding-top:12px;border-top:1px dashed #d3c9be}
-.stroll-hd{font-weight:700;font-size:.95rem;color:#8C6A5A;margin-bottom:6px}
-.stroll-hd small{font-weight:400;color:#aaa;font-size:.72rem;margin-left:6px}
-.stroll-sub{font-size:.8rem;color:#999;margin:10px 0 6px}
+.stroll-hd{font-weight:700;font-size:.85rem;color:#8C6A5A;margin-bottom:6px;white-space:nowrap}
+.stroll-hd small{font-weight:400;color:#aaa;font-size:.72rem;margin-left:4px}
+.stroll-sub{font-size:.75rem;color:#999;margin:10px 0 6px}
 .spot{background:#FBF8F5;border:1px solid #efe7de;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .spot.want{background:#FFF4F0;border-color:#F0B9A0}
 .spot-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.spot-nm{font-weight:700;font-size:1rem}
-.spot-n{font-size:.72rem;color:#C2693F}
-.spot-intro{margin-top:6px;font-size:.88rem;line-height:1.55;white-space:pre-wrap;color:#555}
+.spot-nm{font-weight:700;font-size:.88rem}
+.spot-n{font-size:.7rem;color:#C2693F}
+.spot-intro{margin-top:6px;font-size:.8rem;line-height:1.55;white-space:pre-wrap;color:#555}
 .spot-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
-.spot-act .action-link{white-space:nowrap}
-.spot-btn{padding:4px 12px;border:1.5px solid #d8cfc4;border-radius:999px;font-size:.82rem;cursor:pointer;background:#fff;color:#777;-webkit-user-select:none;user-select:none}
+.spot-act .action-link{white-space:nowrap;font-size:.8rem}
+.spot-btn{padding:3px 11px;border:1.5px solid #d8cfc4;border-radius:999px;font-size:.78rem;cursor:pointer;background:#fff;color:#777;-webkit-user-select:none;user-select:none}
 .spot-btn.on{background:#FDE4D8;border-color:#F0A07C;color:#B5532D;font-weight:700}
 .spot.done{opacity:.65}
 .spot.done .spot-intro{display:none}
-.spot-donebar{display:inline-block;margin:6px 0 8px;padding:6px 12px;background:#EEF6EF;border:1.5px dashed #9CC9A5;border-radius:14px;color:#5C9A5B;font-weight:700;font-size:.85rem;cursor:pointer}
-.spot-add{margin-top:6px;justify-content:center;padding:8px;border:1.5px dashed #d8cfc4;border-radius:12px;color:#8C7B70;cursor:pointer;font-size:.9rem}
+.spot-donebar{display:inline-block;margin:6px 0 8px;padding:6px 12px;background:#EEF6EF;border:1.5px dashed #9CC9A5;border-radius:14px;color:#5C9A5B;font-weight:700;font-size:.8rem;cursor:pointer}
+.spot-add{margin-top:6px;justify-content:center;padding:8px;border:1.5px dashed #d8cfc4;border-radius:12px;color:#8C7B70;cursor:pointer;font-size:.82rem}
 .ev-done .stroll{display:none!important}
 
 /* ---- 營業時間／更多資訊／複製／反查 ---- */
-.evt-hours{margin-top:6px;font-size:.85rem;color:#8C7B70}
+.event-loc-row i,.evt-hours i{width:1.1em;text-align:center;flex:none}
+.evt-hours{display:flex;align-items:flex-start;gap:6px;color:var(--text-secondary);font-size:.9rem;line-height:1.5;margin-bottom:4px}
+.evt-hours i{height:1.5em;line-height:1.5em}
+.evt-hl{flex:none}
+.evt-ht{white-space:pre-line;min-width:0}
+#evt-hours{min-height:4.5em}
 .evt-detail{margin-top:10px;padding-top:8px;border-top:1px dashed #e3dbd2}
 .evt-detail>summary{cursor:pointer;color:#8C6A5A;font-size:.85rem;font-weight:700;list-style:none}
 .evt-detail>summary::-webkit-details-marker{display:none}
