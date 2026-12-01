@@ -7,7 +7,7 @@
       if (!reg.active) return;
       const L = performance.getEntriesByType('resource').map(e => [e.name, e.initiatorType === 'img']), add = u => { try { if (u) L.push([new URL(u, location.href).href, true]); } catch (x) { } };
       try {
-        (data.days || []).forEach(d => (d.events || []).forEach(e => add(e.image)));
+        (data.days || []).forEach(d => (d.events || []).forEach(e => { add(e.image); (e.spots || []).forEach(s => add(s.img)); }));
         ((data.info || {}).hotels || []).forEach(h => add(h.img));
         ((data.rating || {}).items || []).forEach(i => (i.players || []).forEach(p => add(p.img)));
         ((data.shop || {}).stores || []).forEach(st => (st.items || []).forEach(i => add(i.img)));
@@ -155,6 +155,7 @@
       const ev = d.events[+w.dataset.idx];
       if (ev && ev.shopId && window.shopLinkHtml) { const lk = window.shopLinkHtml(ev.shopId), bar = w.querySelector('.card-actions-bar'), f1 = bar && bar.querySelector('.action-link'); if (lk && bar) { if (f1) f1.insertAdjacentHTML('afterend', lk); else bar.insertAdjacentHTML('afterbegin', lk); } }
       if (ev && ev.image) { const im = document.createElement('img'); im.className = 'evt-img'; im.loading = 'lazy'; im.src = ev.image; im.onerror = () => im.remove(); w.querySelector('.event-title-large').after(im); }
+      if (ev && ev.category !== 'flight' && ev.category !== 'transport' && !String(ev.location || '').trim()) { const lr0 = w.querySelector('.event-loc-row'); if (lr0) lr0.remove(); const bar0 = w.querySelector('.card-actions-bar'), mp0 = bar0 && bar0.querySelector('a.action-link'); if (mp0) mp0.remove(); if (bar0 && !ev.shopId) bar0.classList.add('bar-admin-only'); }
       if (ev && ev.hours) { const lr = w.querySelector('.event-loc-row'), hh = `<div class="evt-hours"><i class="far fa-clock"></i><span class="evt-hl">營業時間</span><span class="evt-ht">${esc(ev.hours)}</span></div>`; if (lr) lr.insertAdjacentHTML('beforebegin', hh); else w.querySelector('.event-title-large').insertAdjacentHTML('afterend', hh); }
       if (ev && ev.detail) { const k = evKey(d, ev), an = w.querySelector('.event-note-box') || w.querySelector('.event-loc-row') || w.querySelector('.evt-hours') || w.querySelector('.event-title-large'); an.insertAdjacentHTML('afterend', `<details class="evt-detail" ${detailOpen[k] ? 'open' : ''}><summary onclick="detailTog('${k}',this.parentNode)">更多資訊</summary><div class="evt-detail-body">${md(ev.detail)}</div></details>`); }
       { const bar = w.querySelector('.card-actions-bar'), ed = bar && [...bar.querySelectorAll('.action-link')].find(x => x.textContent.indexOf('編輯') >= 0); if (ed) ed.insertAdjacentHTML('afterend', `<div class="action-link admin-only" onclick="evCopy(${+w.dataset.idx})"><i class="far fa-copy"></i> 複製</div>`); }
@@ -190,11 +191,12 @@
   saveEvent = function () {
     const sid = ['flight', 'transport'].includes($('evt-cat').value) ? '' : (($('evt-shop') || {}).value || '');
     const d = data.days[currentDayIndex], img = ($('evt-img') || {}).value || '', oi = editingEvent && editingEvent.evtIdx, oldKey = oi != null && d.events[oi] ? evKey(d, d.events[oi]) : null, keepSpots = oi != null && d.events[oi] ? d.events[oi].spots : null;
+    strollLink(); const keepSg = oi != null && d.events[oi] ? d.events[oi].sg : null;
     const hrs = (($('evt-hours') || {}).value || '').trim(), det = (($('evt-detail') || {}).value || '').trim();
     d.events.forEach(x => Object.defineProperty(x, '_s', { value: 1, configurable: true }));
     _se();
     const n = d.events.find(x => !x._s);
-    if (n) { n.id = oldKey || n.id || uid(); if (hrs && !['flight', 'transport'].includes(n.category)) n.hours = hrs; else delete n.hours; if (det) n.detail = det; else delete n.detail; if (keepSpots && keepSpots.length && n.category === 'stroll') n.spots = keepSpots; if (img) n.image = img; else delete n.image; if (sid) n.shopId = sid; else delete n.shopId; saveData(); renderItinerary(); }
+    if (n) { n.id = oldKey || n.id || uid(); if (hrs && !['flight', 'transport'].includes(n.category)) n.hours = hrs; else delete n.hours; if (det) n.detail = det; else delete n.detail; if (keepSpots && keepSpots.length && n.category === 'stroll') n.spots = keepSpots; if (img) n.image = img; else delete n.image; if (sid) n.shopId = sid; else delete n.shopId; if (n.category === 'stroll') { if (keepSg) n.sg = keepSg; strollPush(n, true); } else delete n.sg; saveData(); renderItinerary(); }
   };
 
   // ---------- 新增兩個頁面 + 導覽列 ----------
@@ -830,37 +832,54 @@
   const spotMapUrl = (ev, s) => /^https?:\/\//i.test(s.map || '') ? s.map : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.map || ((ev.location || '日本') + ' ' + s.name));
   function spotHtml(k, ev, r) {
     const s = r.s, v = r.v, n = spotWantN(s.id), shop = s.shopId && window.shopLinkHtml ? window.shopLinkHtml(s.shopId) : '';
-    return `<div class="spot ${v & 1 ? 'want' : ''} ${v & 2 ? 'done' : ''}"><div class="spot-top"><div class="spot-nm">${esc(s.name)}</div>${n ? `<span class="spot-n">👥 ${n} 人想去</span>` : ''}</div>`
-      + (s.intro ? `<div class="spot-intro">${md(s.intro)}</div>` : '')
-      + `<div class="spot-act"><div class="spot-btn ${v & 1 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',1)">${v & 1 ? '★ 想去' : '☆ 想去'}</div><div class="spot-btn ${v & 2 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',2)">${v & 2 ? '☑ 去過了' : '☐ 去過'}</div>`
-      + `<a class="action-link" target="_blank" href="${esc(spotMapUrl(ev, s))}"><i class="far fa-map"></i> 地圖</a>${shop}<div class="action-link admin-only" onclick="spotEdit('${k}','${s.id}')"><i class="far fa-edit"></i> 編輯</div><div class="action-link admin-only" onclick="spotMove('${k}','${s.id}',-1)">▲</div><div class="action-link admin-only" onclick="spotMove('${k}','${s.id}',1)">▼</div></div></div>`;
+    return `<div class="spot ${v & 1 ? 'want' : ''} ${v & 2 ? 'done' : ''}"><div class="spot-row">${s.img ? `<img class="spot-img" src="${esc(s.img)}" loading="lazy" onerror="this.remove()">` : ''}<div class="spot-main"><div class="spot-top"><div class="spot-nm">${esc(s.name)}</div>${n ? `<span class="spot-n">👥 ${n} 人想去</span>` : ''}</div>`
+      + (s.intro ? `<div class="spot-intro">${md(s.intro)}</div>` : '') + `</div></div>`
+      + `<div class="spot-act"><div class="spot-btn ${v & 1 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',1)">${v & 1 ? '★ 想去' : '☆ 想去'}</div><div class="spot-btn ${v & 2 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',2)">${v & 2 ? '☑ 去過' : '☐ 去過'}</div>`
+      + `<a class="action-link" target="_blank" href="${esc(spotMapUrl(ev, s))}"><i class="far fa-map"></i> 地圖</a>${shop}</div>`
+      + `<div class="spot-adm admin-only"><div class="action-link" onclick="spotEdit('${k}','${s.id}')"><i class="far fa-edit"></i> 編輯</div><div class="action-link" onclick="spotMove('${k}','${s.id}',-1)">▲</div><div class="action-link" onclick="spotMove('${k}','${s.id}',1)">▼</div></div></div>`;
+  }
+  function strollInsert(w, d, ev) {
+    const bar = w.querySelector('.card-actions-bar'); if (!bar) return;
+    const k = evKey(d, ev), L = ev.spots || [], mine = SPW[me] || {}, open = !!SLF[k];   // 預設收合，點開的才記住
+    const rows = L.map(s => ({ s, v: mine[s.id] | 0 })), todo = rows.filter(r => !(r.v & 2)), done = rows.filter(r => r.v & 2);
+    const want = todo.filter(r => r.v & 1), rest = todo.filter(r => !(r.v & 1));   // 順序：我想去的最優先，其餘照管理員排的順序
+    let h = '<div class="stroll">';
+    if (L.length) h += `<div class="stroll-hd" onclick="spotListTog('${k}')">${open ? '▾' : '▸'} 🛍️ 逛逛 <small>共 ${L.length}${want.length ? '・想去 ' + want.length : ''}${done.length ? '・去過 ' + done.length : ''}</small></div>`;
+    if (open || !L.length) {
+      if (want.length) h += `<div class="stroll-sub">★ 我想去（${want.length}）</div>` + want.map(r => spotHtml(k, ev, r)).join('');
+      if (rest.length) h += (want.length ? `<div class="stroll-sub">其他可以逛（${rest.length}）</div>` : '') + rest.map(r => spotHtml(k, ev, r)).join('');
+      if (done.length) h += `<div class="spot-donebar" onclick="spotFold('${k}')">${spotFoldSt[k] ? '▾' : '▸'} 已去過（${done.length}）</div>` + (spotFoldSt[k] ? done.map(r => spotHtml(k, ev, r)).join('') : '');
+      h += `<div class="spot-add admin-only" onclick="spotEdit('${k}',null)">＋ 新增小景點</div>`;
+    }
+    bar.insertAdjacentHTML('afterend', h + '</div>');   // 小卡片放在地圖、編輯等按鈕的下面
   }
   function strollDecor(d) {
-    document.querySelectorAll('#itinerary-list .timeline-card-wrapper').forEach(w => {
-      const ev = d.events[+w.dataset.idx]; if (!ev || ev.category !== 'stroll') return;
-      const bar = w.querySelector('.card-actions-bar'); if (!bar) return;
-      const k = evKey(d, ev), L = ev.spots || [], mine = SPW[me] || {}, open = !!SLF[k];   // 預設收合，點開的才記住
-      const rows = L.map(s => ({ s, v: mine[s.id] | 0 })), todo = rows.filter(r => !(r.v & 2)), done = rows.filter(r => r.v & 2);
-      const want = todo.filter(r => r.v & 1), rest = todo.filter(r => !(r.v & 1));   // 順序：我想去的最優先，其餘照管理員排的順序
-      let h = '<div class="stroll">';
-      if (L.length) h += `<div class="stroll-hd" onclick="spotListTog('${k}')">${open ? '▾' : '▸'} 🛍️ 逛逛 <small>共 ${L.length}${want.length ? '・想去 ' + want.length : ''}${done.length ? '・去過 ' + done.length : ''}</small></div>`;
-      if (open || !L.length) {
-        if (want.length) h += `<div class="stroll-sub">★ 我想去（${want.length}）</div>` + want.map(r => spotHtml(k, ev, r)).join('');
-        if (rest.length) h += (want.length ? `<div class="stroll-sub">其他可以逛（${rest.length}）</div>` : '') + rest.map(r => spotHtml(k, ev, r)).join('');
-        if (done.length) h += `<div class="spot-donebar" onclick="spotFold('${k}')">${spotFoldSt[k] ? '▾' : '▸'} 已去過（${done.length}）</div>` + (spotFoldSt[k] ? done.map(r => spotHtml(k, ev, r)).join('') : '');
-        h += `<div class="spot-add admin-only" onclick="spotEdit('${k}',null)">＋ 新增小景點</div>`;
-      }
-      h += '</div>';
-      bar.insertAdjacentHTML('afterend', h);   // 小卡片放在地圖、編輯等按鈕的下面
-    });
+    document.querySelectorAll('#itinerary-list .timeline-card-wrapper').forEach(w => { const ev = d.events[+w.dataset.idx]; if (ev && ev.category === 'stroll') strollInsert(w, d, ev); });
   }
-  window.spotListTog = k => { if (SLF[k]) delete SLF[k]; else SLF[k] = 1; try { localStorage.setItem('strollopen_' + trip, JSON.stringify(SLF)); } catch (e) { } renderItinerary(); };
+  // 只重畫逛逛區塊（不重畫整個行程頁），展開／收合／想去／去過時畫面才不會閃或跳走
+  const strollRefresh = () => { const d = data.days[currentDayIndex]; document.querySelectorAll('#itinerary-list .stroll').forEach(x => x.remove()); if (d) strollDecor(d); };
+  const keepScroll = f => { const y = window.scrollY; f(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); };
+  // 複製出去的逛街行程是「連動」的：用 sg 當群組代號；舊的（沒有 sg 但共用同樣小景點）會自動補上
+  const STROLL_F = ['title', 'location', 'note', 'detail', 'hours', 'image', 'shopId'];
+  const strollLink = () => {
+    const all = []; data.days.forEach(d => (d.events || []).forEach(e => { if (e.category === 'stroll') all.push(e); }));
+    all.forEach(a => all.forEach(b => { if (a !== b && !(a.sg && a.sg === b.sg) && (a.spots || []).some(s => (b.spots || []).some(t => t.id === s.id))) { const g = a.sg || b.sg || uid(); a.sg = g; b.sg = g; } }));
+  };
+  const strollPush = (src, full) => {   // 管理員改了其中一個，其他連動的（時間除外）一起改
+    if (!src.sg) return;
+    data.days.forEach(d => (d.events || []).forEach(e => {
+      if (e === src || e.category !== 'stroll' || e.sg !== src.sg) return;
+      e.spots = JSON.parse(JSON.stringify(src.spots || []));
+      if (full) STROLL_F.forEach(f => { if (src[f] != null && src[f] !== '') e[f] = src[f]; else delete e[f]; });
+    }));
+  };
+  window.spotListTog = k => { if (SLF[k]) delete SLF[k]; else SLF[k] = 1; try { localStorage.setItem('strollopen_' + trip, JSON.stringify(SLF)); } catch (e) { } strollRefresh(); };
   window.detailTog = (k, el) => { detailOpen[k] = !el.open; };   // summary 被點之前呼叫：點下去後會變成相反狀態
   window.spotMove = (k, sid, dir) => {   // 管理員調整順序：只和「同一組」（想去／一般／去過）的相鄰項目對調，畫面上看得到變化
-    const ev = findEv(k); if (!ev || !ev.spots) return; const L = ev.spots, mine = SPW[me] || {}, grp = s => { const v = mine[s.id] | 0; return (v & 2) ? 2 : (v & 1) ? 1 : 0; };
+    strollLink(); const ev = findEv(k); if (!ev || !ev.spots) return; const L = ev.spots, mine = SPW[me] || {}, grp = s => { const v = mine[s.id] | 0; return (v & 2) ? 2 : (v & 1) ? 1 : 0; };
     const i = L.findIndex(x => x.id === sid); if (i < 0) return; const g = grp(L[i]); let j = i + dir;
     while (j >= 0 && j < L.length && grp(L[j]) !== g) j += dir;
-    if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; saveData(); renderItinerary();
+    if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; strollPush(ev); saveData(); keepScroll(renderItinerary);
   };
   // ---------- 複製行程到別天／同一天的其他時間（逛街的小景點會一起複製，景點 id 不變，所以每個人的想去／去過紀錄會跟著保留）----------
   window.evCopy = idx => {
@@ -872,7 +891,7 @@
     $('copy-x').onclick = () => { m.style.display = 'none'; };
     $('copy-ok').onclick = () => {
       const sel = [...m.querySelectorAll('.copy-days input:checked')].map(x => +x.value); if (!sel.length) return alert('請至少選一天');
-      const t = $('copy-time').value || t0, src = JSON.stringify(ev);
+      strollLink(); if (ev.category === 'stroll' && !ev.sg) ev.sg = uid(); const t = $('copy-time').value || t0, src = JSON.stringify(ev);
       sel.forEach(i => { const c = JSON.parse(src); c.id = uid(); if (c.category === 'flight') c.depTime = t; else c.time = t; data.days[i].events.push(c); delete data.days[i].hasManualOrder; });
       m.style.display = 'none'; saveData(); renderItinerary(); toast('✅ 已複製到 ' + sel.map(i => '第' + (i + 1) + '天').join('、'));
     };
@@ -890,27 +909,31 @@
   };
   window.goEv = (di, k) => {
     closeModal('where-modal'); currentDayIndex = di; switchPage('itinerary', document.querySelector('.nav-item[onclick*="itinerary"]')); renderDates(); renderItinerary();
-    setTimeout(() => { const d = data.days[di], i = d.events.findIndex(e => evKey(d, e) === k), w = document.querySelector('#itinerary-list .timeline-card-wrapper[data-idx="' + i + '"]'); if (w) { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); w.classList.add('ev-flash'); setTimeout(() => w.classList.remove('ev-flash'), 1800); } }, 200);
+    let alive = true; const stop = () => { alive = false; }; ['touchstart', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, stop, { once: true, passive: true }));
+    // 圖片、版面會陸續撐開高度，所以多次對準，直到使用者自己開始滑動為止
+    const align = () => { if (!alive) return null; const d = data.days[di], i = d.events.findIndex(e => evKey(d, e) === k), w = document.querySelector('#itinerary-list .timeline-card-wrapper[data-idx="' + i + '"]'); if (w) w.scrollIntoView({ block: 'center' }); return w; };
+    [60, 250, 600, 1200, 2200].forEach((ms, n) => setTimeout(() => { const w = align(); if (n === 0 && w) { w.classList.add('ev-flash'); setTimeout(() => w.classList.remove('ev-flash'), 1800); } }, ms));
+    document.querySelectorAll('#itinerary-list img').forEach(im => { if (!im.complete) im.addEventListener('load', align, { once: true }); });
   };
   window.spotTog = (k, sid, bit) => {
     const mine = SPW[me] = SPW[me] || {}, v = (mine[sid] | 0) ^ bit;
     if (v) mine[sid] = v; else delete mine[sid];
     try { localStorage.setItem('spotw_' + trip, JSON.stringify(SPW)); } catch (e) { }
     ready.then(() => { const r0 = ref.child('spotw/' + me + '/' + sid); return v ? r0.set(v) : r0.remove(); }).catch(() => toast('❌ 想去／去過未同步', 1));
-    renderItinerary();
+    strollRefresh();
   };
-  window.spotFold = k => { spotFoldSt[k] = !spotFoldSt[k]; renderItinerary(); };
+  window.spotFold = k => { spotFoldSt[k] = !spotFoldSt[k]; strollRefresh(); };
   window.spotEdit = (k, sid) => {
     if (typeof isAdminMode !== 'undefined' && !isAdminMode) return;
-    const ev = findEv(k); if (!ev) return; const sp = sid ? (ev.spots || []).find(x => x.id === sid) : null, stores = (data.shop || {}).stores || [];
-    form(sp ? '編輯小景點' : '新增小景點', [['name', '名稱'], ['intro', '介紹（選填）', 'rich'], ['map', '地圖連結（選填，沒填就用名稱搜尋）']], sp || {}, o => {
+    strollLink(); const ev = findEv(k); if (!ev) return; const sp = sid ? (ev.spots || []).find(x => x.id === sid) : null, stores = (data.shop || {}).stores || [];
+    form(sp ? '編輯小景點' : '新增小景點', [['name', '名稱'], ['intro', '介紹（選填）', 'rich'], ['map', '地圖連結（選填，沒填就用名稱搜尋）'], ['img', '小圖網址（選填，很小一張就好，例如 images/shop1.jpg）']], sp || {}, o => {
       if (!o.name) return;
-      const x = sp || { id: uid() }; x.name = o.name; x.intro = o.intro; x.map = o.map;
+      const x = sp || { id: uid() }; x.name = o.name; x.intro = o.intro; x.map = o.map; x.img = o.img;
       const sh = $('gf-shop') ? $('gf-shop').value : ''; if (sh) x.shopId = sh; else delete x.shopId;
-      if (!x.intro) delete x.intro; if (!x.map) delete x.map;
+      if (!x.intro) delete x.intro; if (!x.map) delete x.map; if (!x.img) delete x.img;
       if (!sp) (ev.spots = ev.spots || []).push(x);
-      saveData(); renderItinerary();
-    }, sp ? () => { ev.spots = (ev.spots || []).filter(x => x !== sp); saveData(); renderItinerary(); } : null);
+      strollPush(ev); saveData(); keepScroll(renderItinerary);
+    }, sp ? () => { ev.spots = (ev.spots || []).filter(x => x !== sp); strollPush(ev); saveData(); keepScroll(renderItinerary); } : null);
     if (stores.length) { $('gf-map').insertAdjacentHTML('afterend', '<label>購物推薦（選填，會出現購物連結）</label><select id="gf-shop"><option value="">（無）</option>' + stores.map(x => `<option value="${x.id}">${esc(x.icon || '🏪')} ${esc(x.name)}</option>`).join('') + '</select>'); $('gf-shop').value = (sp && sp.shopId) || ''; }
   };
 
