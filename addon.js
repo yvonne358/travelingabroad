@@ -109,7 +109,7 @@
   ['click', 'touchstart', 'keydown'].forEach(e => document.addEventListener(e, () => { lastAct = Date.now(); }, true));
   setInterval(() => { if (AUTO_LOCK_MIN && typeof isAdminMode !== 'undefined' && isAdminMode && Date.now() - lastAct > AUTO_LOCK_MIN * 60000) toggleAdminMode(); }, 20000);
   const me = localStorage.voter_id || (localStorage.voter_id = 'v' + Math.random().toString(36).slice(2, 10));
-  let votes = {}, rateSel = 0, openD = {}, DONE = {}, MASC = null, SPW = {}, spotFoldSt = {}, detailOpen = {}, SLF = {};   // SPW：逛街小景點的個人紀錄 SPW[誰][景點id] = 1 想去／2 去過（可同時）
+  let votes = {}, rateSel = 0, openD = {}, DONE = {}, MASC = null, SPW = {}, spotFoldSt = {}, detailOpen = {}, SLF = {}, lastSnap = null;   // SPW：逛街小景點的個人紀錄 SPW[誰][景點id] = 1 想去／2 去過（可同時）
   try { DONE = JSON.parse(localStorage.getItem('done_' + trip) || '{}') || {}; votes = JSON.parse(localStorage.getItem('votes_' + trip) || '{}') || {}; SPW = JSON.parse(localStorage.getItem('spotw_' + trip) || '{}') || {}; SLF = JSON.parse(localStorage.getItem('strollopen_' + trip) || '{}') || {}; } catch (e) { }   // 離線時也記得完成進度與評分
   const I = () => data.info = Object.assign({ flights: [], hotels: [], notes: [] }, data.info || {});
   const R = () => data.rating = Object.assign({ items: [] }, data.rating || {});
@@ -505,7 +505,14 @@
         if (MASC && Date.now() - MASC.t < 432e5 && MASC.t > seenT()) { const mi = data.days.findIndex(x => x.date === MASC.d); if (mi >= 0) currentDayIndex = mi; }
         lastExp = {}; if (!migrate) data.expenses.forEach(e => { lastExp[e.id] = JSON.stringify(e); });
         if (currentDayIndex >= data.days.length) currentDayIndex = 0;
-        updateHero(); renderDates(); renderItinerary(); renderExpenseList(); renderTotalOverview(); renderShoppingList(); renderPackingList(); renderInfo(); renderRate(); renderShop();
+        // 只有「行程等公開內容」真的變了才整個重畫；只是有人按了想去／去過／投票，就只更新那一小塊（整頁重畫會讓畫面閃動、捲動位置跑掉）
+        const cur = { d: JSON.stringify(data), dn: JSON.stringify(DONE), mc: JSON.stringify(MASC), vt: JSON.stringify(votes), sv: JSON.stringify(SV), sw: JSON.stringify(SWT), sp: JSON.stringify(SPW) }, prev = lastSnap; lastSnap = cur;
+        if (!prev || prev.d !== cur.d) { const y = window.scrollY; updateHero(); renderDates(); renderItinerary(); renderExpenseList(); renderTotalOverview(); renderShoppingList(); renderPackingList(); renderInfo(); renderRate(); renderShop(); if (prev && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }
+        else {
+          if (prev.dn !== cur.dn || prev.mc !== cur.mc) keepScroll(() => { renderDates(); renderItinerary(); }); else if (prev.sp !== cur.sp) strollRefresh();
+          if (prev.vt !== cur.vt) renderRate();
+          if (prev.sv !== cur.sv || prev.sw !== cur.sw) renderShop();
+        }
         if (migrate) saveData();
       });
     } catch (e) { console.error(e); _lc(); }
