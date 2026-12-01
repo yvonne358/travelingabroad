@@ -840,7 +840,7 @@
   function spotHtml(k, ev, r) {
     const s = r.s, v = r.v, n = spotWantN(s.id), shop = s.shopId && window.shopLinkHtml ? window.shopLinkHtml(s.shopId) : '';
     return `<div class="spot ${v & 1 ? 'want' : ''} ${v & 2 ? 'done' : ''}"><div class="spot-row">${s.img ? `<img class="spot-img" src="${esc(s.img)}" loading="lazy" onerror="this.remove()">` : ''}<div class="spot-main"><div class="spot-top"><div class="spot-nm">${esc(s.name)}</div>${n ? `<span class="spot-n">👥 ${n} 人想去</span>` : ''}</div>`
-      + (s.intro ? `<div class="spot-intro">${md(s.intro)}</div>` : '') + `</div></div>`
+      + `</div></div>` + (s.intro ? `<div class="spot-intro">${md(s.intro)}</div>` : '')   // 介紹放在圖片／名稱列的下面，不縮排
       + `<div class="spot-act"><div class="spot-btn ${v & 1 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',1)">${v & 1 ? '★ 想去' : '☆ 想去'}</div><div class="spot-btn ${v & 2 ? 'on' : ''}" onclick="spotTog('${k}','${s.id}',2)">${v & 2 ? '☑ 去過' : '☐ 去過'}</div>`
       + `<a class="action-link" target="_blank" href="${esc(spotMapUrl(ev, s))}"><i class="far fa-map"></i> 地圖</a>${shop}</div>`
       + `<div class="spot-adm admin-only"><div class="action-link" onclick="spotEdit('${k}','${s.id}')"><i class="far fa-edit"></i> 編輯</div><div class="action-link" onclick="spotMove('${k}','${s.id}',-1)">▲</div><div class="action-link" onclick="spotMove('${k}','${s.id}',1)">▼</div></div></div>`;
