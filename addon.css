@@ -417,3 +417,12 @@ body:not(.admin-mode) .card-actions-bar.bar-admin-only{display:none}
 .hr-b.off{background:#eee;color:#777}
 .spot-n.hot{color:#C62828;font-weight:700}
 #net-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:9999;max-width:92%;padding:4px 12px;border-radius:999px;background:rgba(60,50,45,.88);color:#fff;font-size:.72rem;pointer-events:none;display:none;text-align:center}
+
+/* ---- 營業狀態標示位置、即將打烊、小景點營業時間 ---- */
+.hr-line{margin:2px 0 8px}
+.hr-b.soon{background:#FFE9D6;color:#D84315}
+.spot-top .hr-b{margin:0;padding:0 7px;font-size:.66rem}
+.spot-hr{font-size:.7rem;color:#999;line-height:1.4;margin-top:3px}
+.spot.done .spot-hr,.spot.done .hr-b{display:none}
+.ev-done .hr-line{display:none!important}
+#gf-hours{min-height:4.5em}
