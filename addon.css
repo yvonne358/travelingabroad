@@ -356,7 +356,10 @@ details.shop-store{overflow:visible!important}   /* 原本的 overflow:hidden �
 
 /* ---- 逛街區塊（時間軸上的一格，裡面是不排時間的小景點）---- */
 .stroll{margin-top:14px;padding-top:12px;border-top:1px dashed #d3c9be}
-.stroll-hd{font-weight:700;font-size:.85rem;color:#8C6A5A;margin-bottom:6px;white-space:nowrap}
+.stroll-hd{font-weight:700;font-size:.85rem;color:#8C6A5A;margin-bottom:6px;white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sh-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stroll-flt{flex:none;padding:1px 9px;border:1px solid #d8cfc4;border-radius:999px;font-size:.7rem;font-weight:400;color:#888;background:#fff}
+.stroll-flt.on{background:#FDE4D8;border-color:#F0A07C;color:#B5532D;font-weight:700}
 .stroll-hd small{font-weight:400;color:#aaa;font-size:.72rem;margin-left:4px}
 .stroll-sub{font-size:.75rem;color:#999;margin:10px 0 6px}
 .spot{background:#FBF8F5;border:1px solid #efe7de;border-radius:12px;padding:9px 8px;margin-bottom:8px}
@@ -405,3 +408,12 @@ body:not(.admin-mode) .card-actions-bar.bar-admin-only{display:none}
 .where-row small{display:block;color:#C2693F}
 @keyframes evflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px #F0A07C}}
 .ev-flash .card{animation:evflash 1.6s}
+
+/* ---- 營業狀態、大家都想去、離線提示 ---- */
+.hr-b{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
+.hr-b.open{background:#E6F4EA;color:#2E7D32}
+.hr-b.closed{background:#FDE7E7;color:#C62828}
+.hr-b.rest{background:#FFF3E0;color:#E65100}
+.hr-b.off{background:#eee;color:#777}
+.spot-n.hot{color:#C62828;font-weight:700}
+#net-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:9999;max-width:92%;padding:4px 12px;border-radius:999px;background:rgba(60,50,45,.88);color:#fff;font-size:.72rem;pointer-events:none;display:none;text-align:center}
